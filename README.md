@@ -15,7 +15,7 @@ The loop is Observe, Diagnose, Decide, Heal.
 
 ```mermaid
 
-flowchart LR
+flowchart TD
 
     A[Sample app on local k3d cluster] -->|metrics and logs| B[Prometheus and Grafana]
 
