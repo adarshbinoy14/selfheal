@@ -1,14 +1,18 @@
 IMAGE:= selfheal-app
-APP:= selfheal-app 
+APP:= selfheal-app
 CLUSTER := selfheal
+NAMESPACE := selfheal
 K3D_CONFIG := k3d/cluster.yaml
-.PHONY: help run up down clean build  stop
+.PHONY: help run up down clean build  stop deploy undeploy status
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "%-8s %s\n", $$1, $$2}'
 
-up: ## Create the cluster if missing and show its nodes 
-	@k3d cluster list $(CLUSTER) >/dev/null 2>&1 || k3d cluster create --config $(K3D_CONFIG) --timeout 5m
+up: ## Create, start or reuse the cluster, then show nodes
+	@if ! k3d cluster list $(CLUSTER) >/dev/null 2>&1; then k3d cluster create --config $(K3D_CONFIG) --timeout 5m; \
+	elif [ -z "$$(docker ps -q --filter name=k3d-$(CLUSTER)-server-0)" ]; then \
+	k3d cluster start $(CLUSTER); \
+	fi
 	@kubectl --context k3d-$(CLUSTER) get nodes
 
 down: ## Delete the cluster
@@ -26,3 +30,15 @@ run: ## run the app on port 8000
 
 stop: ## Stop the container
 	@docker stop $(APP) || true
+
+deploy: build ## Build, load the image, apply the manifests, wait
+	@k3d image import $(IMAGE):latest -c $(CLUSTER)
+	@kubectl apply -f k8s/namespace.yaml 
+	@kubectl apply -f k8s/
+	@kubectl rollout status deployment/$(APP) -n $(NAMESPACE)
+
+undeploy: ## Remove the app from the cluster
+	@kubectl delete -f k8s/ --ignore-not-found
+
+status: ## Show pods and services
+	@kubectl get pods,svc -n $(NAMESPACE)
