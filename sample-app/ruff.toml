@@ -1,0 +1,16 @@
+# Ruff is a fast python linter and code formatter
+line-length = 88
+
+indent-width = 4
+
+target-version = "py313"
+
+# Everything under [lint] affects "ruff check" only, not "ruff format".
+[lint]
+# Rule families that are switched on:
+#   E  = pycodestyle errors (basic style problems)
+#   F  = pyflakes (unused imports, undefined names, unused variables)
+#   I  = import sorting (the I001 rule you fixed)
+#   B  = bugbear (patterns that are likely bugs)
+#   UP = pyupgrade (old syntax that has a newer form)
+select = ["E", "F", "I", "B", "UP"]
