@@ -3,7 +3,9 @@ APP:= selfheal-app
 CLUSTER := selfheal
 NAMESPACE := selfheal
 K3D_CONFIG := k3d/cluster.yaml
-.PHONY: help run up down clean build  stop deploy undeploy status
+CHART_VERSION := 96.2.1
+CHART := prometheus-community/kube-prometheus-stack
+.PHONY: help run up down clean build  stop deploy undeploy status monitoring monitoring-down
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "%-8s %s\n", $$1, $$2}'
@@ -43,3 +45,14 @@ undeploy: ## Remove the app from the cluster
 
 status: ## Show pods and services
 	@kubectl get pods,svc -n $(NAMESPACE)
+
+monitoring: ## Install or upgrade Prometheus or Grafana
+	@helm repo add --force-update prometheus-community https://prometheus-community.github.io/helm-charts
+	@helm upgrade --install monitoring $(CHART)\
+		--version $(CHART_VERSION) \
+		-n monitoring --create-namespace \
+		-f monitoring/values.yaml \
+		--wait --timeout 10m
+
+monitoring-down: ## Remove Prometheus and Grafana
+	@helm delete monitoring -n monitoring
