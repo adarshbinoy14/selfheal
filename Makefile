@@ -35,6 +35,7 @@ deploy: build ## Build, load the image, apply the manifests, wait
 	@k3d image import $(IMAGE):latest -c $(CLUSTER)
 	@kubectl apply -f k8s/namespace.yaml 
 	@kubectl apply -f k8s/
+	@kubectl rollout restart deployment/$(APP) -n $(NAMESPACE)
 	@kubectl rollout status deployment/$(APP) -n $(NAMESPACE)
 
 undeploy: ## Remove the app from the cluster
