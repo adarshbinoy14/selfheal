@@ -5,7 +5,7 @@ NAMESPACE := selfheal
 K3D_CONFIG := k3d/cluster.yaml
 CHART_VERSION := 96.2.1
 CHART := prometheus-community/kube-prometheus-stack
-.PHONY: help run up down clean build  stop deploy undeploy status monitoring monitoring-down
+.PHONY: help run up down clean build  stop deploy undeploy status monitoring monitoring-down dashboards
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "%-8s %s\n", $$1, $$2}'
