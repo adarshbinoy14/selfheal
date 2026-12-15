@@ -1,0 +1,37 @@
+grafana: 
+  # Local demo only. Secrets management comes in later with Vault
+  adminPassword: Hello
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.localhost
+  resources:
+    requests:
+      cpu: 100m
+      memory: 200Mi
+
+prometheus:
+    prometheusSpec:
+      retention: 2d
+      resources:
+        requests: 
+          cpu: 100m
+          memory: 400Mi
+
+kubeControllerManager:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeProxy: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
