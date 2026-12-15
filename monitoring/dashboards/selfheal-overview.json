@@ -298,32 +298,7 @@
           },
           "unit": "bytes"
         },
-        "overrides": [
-          {
-            "__systemRef": "hideSeriesFrom",
-            "matcher": {
-              "id": "byNames",
-              "options": {
-                "mode": "exclude",
-                "names": [
-                  "{__name__=\"container_memory_working_set_bytes\", container=\"app\", endpoint=\"https-metrics\", id=\"/kubepods/burstable/pod82eef9ee-c7fb-4db0-b7ab-b556809d87fd/4f4ac59e7e1f114fedd3ffd7f623975dbd96cf723c06c1855bdf4837f62bc99c\", image=\"docker.io/library/selfheal-app:latest\", instance=\"172.18.0.2:10250\", job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", name=\"4f4ac59e7e1f114fedd3ffd7f623975dbd96cf723c06c1855bdf4837f62bc99c\", namespace=\"selfheal\", node=\"k3d-selfheal-agent-0\", pod=\"selfheal-app-594df4cf4f-vqlpt\", service=\"monitoring-kube-prometheus-kubelet\"}"
-                ],
-                "prefix": "All except:",
-                "readOnly": true
-              }
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": false,
-                  "tooltip": true,
-                  "viz": true
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "gridPos": {
         "h": 9,
