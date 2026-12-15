@@ -46,13 +46,21 @@ undeploy: ## Remove the app from the cluster
 status: ## Show pods and services
 	@kubectl get pods,svc -n $(NAMESPACE)
 
-monitoring: ## Install or upgrade Prometheus or Grafana
+monitoring: ## Install or upgrade Prometheus and Grafana
 	@helm repo add --force-update prometheus-community https://prometheus-community.github.io/helm-charts
-	@helm upgrade --install monitoring $(CHART)\
+	@helm upgrade --install monitoring $(CHART) \
 		--version $(CHART_VERSION) \
 		-n monitoring --create-namespace \
 		-f monitoring/values.yaml \
 		--wait --timeout 10m
+	@$(MAKE) dashboards
 
 monitoring-down: ## Remove Prometheus and Grafana
 	@helm delete monitoring -n monitoring
+
+dashboards: ## Load the Grafana dashboard from monitoring/dashboards
+	@kubectl create configmap selfheal-dashboard -n monitoring \
+		--from-file=monitoring/dashboards/selfheal-overview.json \
+		--dry-run=client -o yaml \
+	| kubectl label --local -f - grafana_dashboard=1 -o yaml \
+	| kubectl apply -f -
