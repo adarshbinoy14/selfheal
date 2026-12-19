@@ -6,7 +6,7 @@ Self-healing cloud infrastructure with agentic AI, built in public.
 
 ## The problem and the idea
 
-When something breaks in a Kubernetes cluster, a person usually has to notice it, work out what went wrong and fix it. selfheal is a project to automate that loop: AI agents will diagnose a failure and fix it, auto-running low-risk fixes and asking a human before high-risk ones, with an audit log of every action. **Today (v0.1) only the watching part exists:** a sample app on a local cluster, monitored with Prometheus and Grafana, with a switch to break the app on purpose. The agents are not built yet.
+When something breaks in a Kubernetes cluster, a person usually has to notice it, work out what went wrong and fix it. selfheal is a project to automate that loop: AI agents will diagnose a failure and fix it, auto-running low risk fixes and asking a human before high risk ones, with an audit log of every action. **Today (v0.1) only the watching part exists:** a sample app on a local cluster, monitored with Prometheus and Grafana, with a switch to break the app on purpose. The agents are not built yet.
 
 ## The loop
 
@@ -95,9 +95,7 @@ After `/break`: pod Ready drops to 0 (red). Restarts stays 0, because the app is
 
 - [x] v0.1 Local cluster and observability
 - [ ] v0.2 Failure injection and diagnosis
-- [ ] v0.3 Decide: guardrails and audit log
-- [ ] v0.4 Heal: apply fixes
-- [ ] v0.5 Polish and optional Azure phase
+- [ ] v0.3 to v0.5: later milestones, see the Issues tab
 
 ## Measured numbers
 
@@ -119,7 +117,7 @@ If image pulls stall or are very slow on some networks, try another network and 
 
 ## Why I am building this
 
-I am an M.E. Cloud Computing student looking for cloud, SRE and DevOps roles. I wanted a project that shows how I think about reliability, not only a tutorial I followed. I am building it in public, one small milestone at a time.
+I am an M.E. Cloud Computing student looking for cloud, SRE and DevOps roles. Many tutorials stop at deploying an app, and I wanted a project that also covers running it and fixing it when it breaks. So far I have built the base: a FastAPI app on a local Kubernetes cluster (k3d), packaged with Docker, installed with Helm and Make, checked by GitHub Actions, and watched with Prometheus and Grafana. The self-healing agents come next, and I am building it in public, one small milestone at a time.
 
 ## Decisions
 
@@ -128,3 +126,5 @@ I am an M.E. Cloud Computing student looking for cloud, SRE and DevOps roles. I 
 ## License
 
 See [LICENSE](LICENSE).
+
+
