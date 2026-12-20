@@ -50,11 +50,13 @@ status: ## Show pods and services
 
 monitoring: ## Install or upgrade Prometheus and Grafana
 	@helm repo add --force-update prometheus-community https://prometheus-community.github.io/helm-charts
+	@kubectl apply -f k8s/namespace.yaml
 	@helm upgrade --install monitoring $(CHART) \
 		--version $(CHART_VERSION) \
 		-n monitoring --create-namespace \
 		-f monitoring/values.yaml \
 		--wait --timeout 10m
+	@kubectl apply -f monitoring/servicemonitor.yaml
 	@$(MAKE) dashboards
 
 monitoring-down: ## Remove Prometheus and Grafana
