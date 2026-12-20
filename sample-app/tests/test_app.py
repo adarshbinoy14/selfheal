@@ -54,3 +54,40 @@ def test_reset_restores_health_and_work():
 
     work_responses = client.get("/work")
     assert work_responses.status_code == 200
+
+
+def metric_value(series):
+    text = client.get("/metrics").text
+    for line in text.splitlines():
+        if line.startswith(series + " "):
+            return float(line.split()[-1])
+    return 0.0
+
+
+HEALTH_200 = 'http_requests_total{method="GET",path="/health",status="200"}'
+HEALTH_503 = 'http_requests_total{method="GET",path="/health",status="503"}'
+
+
+def test_metrics_endpoint_returns_text_format():
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "# TYPE http_requests_total counter" in response.text
+
+
+def test_health_call_raises_counter():
+    before = metric_value(HEALTH_200)
+    client.get("/health")
+    assert metric_value(HEALTH_200) == before + 1
+
+
+def test_metrics_endpoint_is_not_counted():
+    client.get("/metrics")
+    assert 'path="/metrics"' not in client.get("/metrics").text
+
+
+def test_503_after_break_is_counted():
+    client.post("/break")
+    before = metric_value(HEALTH_503)
+    client.get("/health")
+    assert metric_value(HEALTH_503) == before + 1
