@@ -21,3 +21,8 @@ def test_no_ready_endpoints():
 
 def test_pod_missing():
     assert evaluate([], [], NOW).reason == "pod_missing"
+
+
+def test_ready_pod_with_no_ready_endpoints():
+    """A ready pod whose only endpoint is not ready is still an incident."""
+    assert evaluate([GOOD], [False], NOW).reason == "no_ready_endpoints"
