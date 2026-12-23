@@ -39,3 +39,20 @@ def read_state(core, discovery, namespace: str = ALLOWED_NAMESPACE):
             endpoints_ready.append(endpoint.conditions.ready is not False)
 
     return pods, endpoints_ready
+
+
+def shape_pod(pod) -> dict:
+    """Turn one V1Pod into the pod fields of Evidence.
+
+    conditions maps each condition type to its status string.
+    restart_count is summed over containers.
+    last_terminated_reason is None if no container has one.
+    conditions and container_statuses may be None.
+    """
+
+
+def read_pod_status(core, namespace: str = ALLOWED_NAMESPACE) -> dict:
+    """Shape the first app pod, checking the namespace before the call.
+
+    With no pods, return pod "", phase "Missing", {}, 0 and None.
+    """
