@@ -49,6 +49,21 @@ def shape_pod(pod) -> dict:
     last_terminated_reason is None if no container has one.
     conditions and container_statuses may be None.
     """
+    conditions = {c.type: c.status for c in pod.status.conditions or []}
+    statuses = pod.status.container_statuses or []
+    restart_count = sum(s.restart_count for s in statuses)
+    reason = None
+    for status in statuses:
+        terminated = status.last_state.terminated if status.last_state else None
+        if terminated and reason is None:
+            reason = terminated.reason
+    return {
+        "pod": pod.metadata.name,
+        "phase": pod.status.phase,
+        "conditions": conditions,
+        "restart_count": restart_count,
+        "last_terminated_reason": reason,
+    }
 
 
 def read_pod_status(core, namespace: str = ALLOWED_NAMESPACE) -> dict:
@@ -56,3 +71,16 @@ def read_pod_status(core, namespace: str = ALLOWED_NAMESPACE) -> dict:
 
     With no pods, return pod "", phase "Missing", {}, 0 and None.
     """
+    check_namespace(namespace)
+    pods = core.list_namespaced_pod(
+        namespace, label_selector=f"app={APP}", _request_timeout=5
+    ).items
+    if not pods:
+        return {
+            "pod": "",
+            "phase": "Missing",
+            "conditions": {},
+            "restart_count": 0,
+            "last_terminated_reason": None,
+        }
+    return shape_pod(pods[0])
