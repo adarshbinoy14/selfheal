@@ -12,6 +12,7 @@ class Evidence:
     log_lines: list
     error_rate: float
     request_rate: float
+    request_rates: list | None = None
 
 
 def build_evidence(raw: dict) -> Evidence:
