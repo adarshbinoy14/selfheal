@@ -1,16 +1,22 @@
 import pytest
 
-from selfheal_agent.guard import GuardError, check_target
+from selfheal_agent.guard import GuardError, check_context, check_namespace
 
 
-def test_allowed_target():
-    check_target("k3d-selfheal", "selfheal")
+def test_allowed_context():
+    check_context("k3d-selfheal")
 
 
-@pytest.mark.parametrize(
-    "context, namespace",
-    [("prod", "selfheal"), ("k3d-selfheal", "kube-system")],
-)
-def test_refused_target(context, namespace):
+def test_refused_context():
     with pytest.raises(GuardError):
-        check_target(context, namespace)
+        check_context("prod")
+
+
+def test_allowed_namespace():
+    assert check_namespace("selfheal") == "selfheal"
+
+
+@pytest.mark.parametrize("namespace", ["kube-system", "monitoring", ""])
+def test_refused_namespace(namespace):
+    with pytest.raises(GuardError):
+        check_namespace(namespace)
