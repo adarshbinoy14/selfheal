@@ -3,7 +3,7 @@
 import json
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
 from kubernetes.client.exceptions import ApiException
@@ -30,6 +30,11 @@ def event_time(event) -> datetime:
     )
 
 
+def drop_stale(events, now: datetime) -> list:
+    """Keep events seen in the last 15 minutes."""
+    return [e for e in events if now - event_time(e) <= timedelta(minutes=15)]
+
+
 def latest_warnings(events) -> list[str]:
     """Keep Warning events, sort by time, return the last 10 oldest first."""
     warnings = sorted((e for e in events if e.type == "Warning"), key=event_time)
@@ -41,9 +46,8 @@ def latest_warnings(events) -> list[str]:
 def read_events(core, namespace: str = ALLOWED_NAMESPACE) -> list[str]:
     check_namespace(namespace)
     events = core.list_namespaced_event(namespace, _request_timeout=5).items
-    return latest_warnings(
-        [e for e in events if (e.involved_object.name or "").startswith(APP)]
-    )
+    ours = [e for e in events if (e.involved_object.name or "").startswith(APP)]
+    return latest_warnings(drop_stale(ours, datetime.now(UTC)))
 
 
 def read_logs(core, pod: str, namespace: str = ALLOWED_NAMESPACE) -> list[str]:

@@ -8,7 +8,7 @@ from selfheal_agent.reader import connect, read_pod_status
 from selfheal_agent.sources import read_events, read_logs, read_rates
 
 
-def main():
+def collect():
     core, _ = connect()
     status = read_pod_status(core)
     raw = {
@@ -17,8 +17,8 @@ def main():
         "log_lines": read_logs(core, status["pod"]),
         **read_rates(),
     }
-    print(json.dumps(asdict(build_evidence(raw)), indent=2))
+    return build_evidence(raw)
 
 
-if __name__ == "__main__":
-    main()
+def main():
+    print(json.dumps(asdict(collect()), indent=2))
