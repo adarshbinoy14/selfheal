@@ -1,7 +1,11 @@
 """Remediation executor: the only code that changes the cluster."""
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
+from kubernetes import client
+
+from selfheal_agent.decide import NO_ACTION, RESTART_POD, ROLLOUT_RESTART
 from selfheal_agent.guard import ALLOWED_NAMESPACE, GuardError, check_namespace
 from selfheal_agent.reader import APP, connect
 
@@ -56,3 +60,42 @@ def restart_pod(core=None, namespace: str = ALLOWED_NAMESPACE) -> ActionResult:
         return result("refused", str(exc))
     except Exception as exc:
         return result("error", type(exc).__name__)
+
+
+def rollout_restart(apps=None, namespace: str = ALLOWED_NAMESPACE) -> ActionResult:
+    """Restart the app's Deployment, and only that one."""
+
+    def result(status, detail):
+        return ActionResult(ROLLOUT_RESTART, status, detail)
+
+    stamp = datetime.now(UTC).isoformat()
+    annotations = {"kubectl.kubernetes.io/restartedAt": stamp}
+    body = {"spec": {"template": {"metadata": {"annotations": annotations}}}}
+
+    try:
+        # LIMIT 1: check the namespace
+        check_namespace(namespace)
+
+        if apps is None:
+            connect()  # context guard, loads the config
+            apps = client.AppsV1Api()
+
+        # LIMIT 2: patch the one Deployment, then return done
+        apps.patch_namespaced_deployment(APP, namespace, body, _request_timeout=5)
+        return result("done", f"patched deployment {APP} with restart annotation")
+
+    except GuardError as exc:
+        return result("refused", str(exc))
+    except Exception as exc:
+        return result("error", type(exc).__name__)
+
+
+def execute(action: str) -> ActionResult:
+    """Run one action by name."""
+    if action == RESTART_POD:
+        return restart_pod()
+    if action == ROLLOUT_RESTART:
+        return rollout_restart()
+    if action == NO_ACTION:
+        return ActionResult(action, "nothing_to_do", "no action chosen")
+    return ActionResult(action, "not_implemented", "not built in v0.2")
