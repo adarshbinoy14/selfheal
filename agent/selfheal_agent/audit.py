@@ -52,8 +52,6 @@ def audit_record(
         record["error"] = error
     return record
 
-    write_record(record)
-
 
 def write_record(record: dict, path: Path = AUDIT_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
