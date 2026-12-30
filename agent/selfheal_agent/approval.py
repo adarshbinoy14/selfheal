@@ -14,7 +14,6 @@ def ask_approval(
     input_fn=input,
     is_interactive=stdin_is_interactive,
 ) -> bool:
-    # CHECK 1
     if not is_interactive():
         return False
 
@@ -27,7 +26,6 @@ def ask_approval(
     except EOFError:
         answer = ""
 
-    # CHECK 2
     if answer == "yes":
         return True
     return False
