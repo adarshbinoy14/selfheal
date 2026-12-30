@@ -19,12 +19,15 @@ def audit_record(
     result,
     recovery_seconds: float | None,
     model: str,
+    error: str | None = None,
 ) -> dict:
     """Build one audit record. No logs, keys or typed input."""
-    return {
+    record = {
         "timestamp": now.isoformat(),
         "incident": {"pod": incident.pod, "reason": incident.reason},
-        "evidence": {
+        "evidence": None
+        if evidence is None
+        else {
             "phase": evidence.phase,
             "conditions": evidence.conditions,
             "restart_count": evidence.restart_count,
@@ -33,16 +36,23 @@ def audit_record(
             "request_rate": evidence.request_rate,
             "warning_event_count": len(evidence.warning_events),
         },
-        "diagnosis": asdict(diagnosis),
-        "decision": {"outcome": decision.outcome.value, "reason": decision.reason},
+        "diagnosis": None if diagnosis is None else asdict(diagnosis),
+        "decision": None
+        if decision is None
+        else {"outcome": decision.outcome.value, "reason": decision.reason},
         "approval": {"asked": asked, "approved": approved},
-        "execution": asdict(result),
+        "execution": None if result is None else asdict(result),
         "recovery": {
             "recovered": recovery_seconds is not None,
             "seconds": recovery_seconds,
         },
         "model": model,
     }
+    if error is not None:
+        record["error"] = error
+    return record
+
+    write_record(record)
 
 
 def write_record(record: dict, path: Path = AUDIT_PATH) -> None:
