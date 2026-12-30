@@ -35,3 +35,14 @@ def decide(diagnosis: Diagnosis) -> Decision:
         outcome = Outcome.NEEDS_APPROVAL
     reason = f"{diagnosis.action} is {outcome.value}"
     return Decision(outcome, reason)
+
+
+def authorize(decision: Decision, approved: bool) -> bool:
+    if decision.outcome == Outcome.ALLOW:
+        return True
+    elif decision.outcome == Outcome.NEEDS_APPROVAL:
+        return approved
+    elif decision.outcome == Outcome.DENY:
+        return False
+    else:
+        return False
